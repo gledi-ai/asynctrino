@@ -43,18 +43,23 @@ Repository = "https://github.com/gledi-ai/asynctrino"
 Issues = "https://github.com/gledi-ai/asynctrino/issues"
 
 [dependency-groups]
-lint = ["pyrefly~=1.4", "ruff~=0.17", "types-python-dateutil~=2.9"]
+lint = ["pyrefly~=1.5.0", "ruff~=0.17.0", "types-python-dateutil~=2.9.0"]
 test = [
   "anyio~=4.16.0",
-  "coverage[toml]~=7.16",
-  "pytest~=9.1",
-  "pytest-cov~=7.1",
-  "pytest-sugar~=1.1",
-  "pytest-xdist~=3.8",
-  "testcontainers~=4.15",
-  "trustme~=1.2",
+  "coverage[toml]~=7.18.0",
+  "pytest~=9.2.0",
+  "pytest-cov~=7.1.0",
+  "pytest-sugar~=1.1.0",
+  "pytest-xdist~=3.9.0",
+  "testcontainers~=4.16.0",
+  "trustme~=1.2.0",
 ]
-dev = [{ include-group = "lint" }, { include-group = "test" }]
+dev = [
+  { include-group = "lint" },
+  { include-group = "test" },
+  "icecream~=2.3.0",
+  "ipython~=9.19.1",
+]
 
 [build-system]
 requires = ["hatchling", "uv-dynamic-versioning"]
@@ -78,7 +83,7 @@ include = ["/src", "/tests", "/README.md", "/LICENSE", "/NOTICE"]
 
 [tool.uv]
 exclude-newer = "1 week"
-exclude-newer-package = { ruff = "1 day", certifi = "1 day" }
+exclude-newer-package = { ruff = "1 day", pyrefly = "1 day" }
 
 [tool.ruff]
 line-length = 100
