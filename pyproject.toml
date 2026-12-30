@@ -126,10 +126,16 @@ convention = "google"
 project-includes = ["src", "tests"]
 python-version = "3.14"
 search-path = ["."]
-preset = "all"
+preset = "strict"
 strict-callable-subtyping = true
 strict-partial-subtyping = true
 check-unannotated-defs = true
+
+[tool.pyrefly.errors]
+explicit-any = true
+implicit-bool = true
+protected-access = true
+unknown-from-error = true
 
 [tool.pytest.ini_options]
 anyio_mode = "auto"
