@@ -24,6 +24,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy import cast as sql_cast
+from sqlalchemy.engine.interfaces import CacheStats
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
 from asynctrino.auth import BasicAuthentication
@@ -401,7 +402,7 @@ async def test_a_cached_statement_renders_each_executions_own_values() -> None:
         _ = await conn.execute(windowed(2))
         result = await conn.execute(windowed(5))
 
-        assert "cached since" in result.context._get_cache_stats()
+        assert result.context.cache_hit is CacheStats.CACHE_HIT
 
     first, second = coordinator.statements()
     assert "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW" in first

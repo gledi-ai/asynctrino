@@ -5,7 +5,6 @@ import ssl
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
-from itertools import count
 
 import httpx2
 
@@ -59,7 +58,8 @@ class Transport:
             ProgrammingError: The transport was closed.
             TrinoConnectionError: The last attempt failed without an HTTP response.
         """
-        for attempt in count(1):
+        attempt = 1
+        while True:
             outcome = await self._attempt(request)
             delay = self._retry.delay(
                 outcome,
@@ -71,6 +71,7 @@ class Transport:
             if delay is None:
                 break
             await asyncio.sleep(delay)
+            attempt += 1
         if isinstance(outcome, Exception):
             to_segment = request.kind == "segment"
             target = "Segment storage" if to_segment else "the Coordinator"

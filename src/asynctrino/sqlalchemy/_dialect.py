@@ -407,16 +407,20 @@ class TrinoDialect(DefaultDialect):
             ' ORDER BY "ordinal_position"'
         )
         parameters = {"schema": self._required_schema(connection, schema), "table": table_name}
-        return [
-            {
-                "name": row.column_name,
-                "type": parse_sqltype(row.data_type),
-                "nullable": row.is_nullable.upper() == "YES",
-                "default": row.column_default,
-                "comment": row.comment,
-            }
-            for row in connection.execute(query, parameters)
-        ]
+        columns: list[ReflectedColumn] = []
+        for row in connection.execute(query, parameters).mappings():
+            data_type: str = row["data_type"]
+            is_nullable: str = row["is_nullable"]
+            columns.append(
+                {
+                    "name": row["column_name"],
+                    "type": parse_sqltype(data_type),
+                    "nullable": is_nullable.upper() == "YES",
+                    "default": row["column_default"],
+                    "comment": row["comment"],
+                }
+            )
+        return columns
 
     @override
     def get_indexes(
@@ -511,7 +515,7 @@ def _register_trino_keyword_arguments(dialect: type[DefaultDialect]) -> None:
     """
     arguments = dialect.construct_arguments
     # SQLAlchemy has no public API to register keyword arguments for another dialect name.
-    DialectKWArgs._kw_registry[dialect.name] = (  # noqa: SLF001
+    DialectKWArgs._kw_registry[dialect.name] = (  # noqa: SLF001  # pyrefly: ignore[protected-access]
         None if arguments is None else dict(arguments)
     )
 

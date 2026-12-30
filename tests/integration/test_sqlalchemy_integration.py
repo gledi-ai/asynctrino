@@ -52,21 +52,21 @@ async def test_textual_sql_binds_parameters(tpch: AsyncEngine) -> None:
             text("SELECT * FROM tiny.customer WHERE nationkey = :e1 AND acctbal < :e2"),
             {"e1": 15, "e2": 0},
         )
-        rows = result.all()
+        rows = result.mappings().all()
 
     assert len(rows) == 3
     for row in rows:
-        assert row.nationkey == 15
-        assert isinstance(row.custkey, int)
-        assert isinstance(row.name, str)
-        assert isinstance(row.acctbal, float)
-        assert row.acctbal < 0
+        assert row["nationkey"] == 15
+        assert isinstance(row["custkey"], int)
+        assert isinstance(row["name"], str)
+        assert isinstance(row["acctbal"], float)
+        assert row["acctbal"] < 0
 
 
 async def test_stream_yields_every_row(tpch: AsyncEngine) -> None:
     async with tpch.connect() as conn:
         result = await conn.stream(text("SELECT name FROM tiny.nation ORDER BY nationkey"))
-        names = [row.name async for row in result]
+        names = [row["name"] async for row in result.mappings()]
 
     assert len(names) == 25
     assert names[:2] == ["ALGERIA", "ARGENTINA"]
