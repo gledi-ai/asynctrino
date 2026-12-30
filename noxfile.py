@@ -39,7 +39,7 @@ def format(s: nox.Session) -> None:  # noqa: A001
 
 @session(uv_groups=["lint", "test"], uv_extras=["sqlalchemy"])
 def typecheck(s: nox.Session) -> None:
-    """Type check the package and the tests at maximum strictness."""
+    """Type check the package and the tests with the strict preset."""
     _ = s.run("pyrefly", "check")
 
 

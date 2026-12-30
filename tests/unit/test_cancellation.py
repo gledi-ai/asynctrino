@@ -179,7 +179,7 @@ async def test_a_failed_delete_after_task_cancellation_is_logged_not_raised(
     assert record.name == "asynctrino"
     assert record.levelno == logging.WARNING
     assert str(coordinator.pages[0]["id"]) in record.getMessage()
-    assert record.exc_info is not None
+    assert isinstance(record.exc_info, tuple)
     assert "cannot cancel" in str(record.exc_info[1])
 
 

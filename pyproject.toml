@@ -5,7 +5,7 @@ description = "Fully typed asyncio client for the Trino distributed SQL engine, 
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-requires-python = ">=3.14,<3.16"
+requires-python = ">=3.14"
 authors = [
   { name = "Gledi Caushaj", email = "201947707+gledi-ai@users.noreply.github.com" },
 ]
@@ -27,7 +27,7 @@ classifiers = [
 dependencies = [
   "httpx2>=2.12,<3",
   "lz4>=4.0,<5",
-  "python-dateutil>=2.8.2,<3",
+  "python-dateutil>=2.8.2,<5",
   "tzlocal>=5.0,<6",
 ]
 
@@ -43,18 +43,23 @@ Repository = "https://github.com/gledi-ai/asynctrino"
 Issues = "https://github.com/gledi-ai/asynctrino/issues"
 
 [dependency-groups]
-lint = ["pyrefly~=1.4", "ruff~=0.17", "types-python-dateutil~=2.9"]
+lint = ["pyrefly~=1.5.0", "ruff~=0.17.0", "types-python-dateutil~=2.9.0"]
 test = [
-  "coverage[toml]~=7.16",
-  "pytest~=9.1",
-  "pytest-asyncio~=1.4",
-  "pytest-cov~=7.1",
-  "pytest-sugar~=1.1",
-  "pytest-xdist~=3.8",
-  "testcontainers~=4.15",
-  "trustme~=1.2",
+  "anyio~=4.16.0",
+  "coverage[toml]~=7.18.0",
+  "pytest~=9.2.0",
+  "pytest-cov~=7.1.0",
+  "pytest-sugar~=1.1.0",
+  "pytest-xdist~=3.9.0",
+  "testcontainers~=4.16.0",
+  "trustme~=1.2.0",
 ]
-dev = [{ include-group = "lint" }, { include-group = "test" }]
+dev = [
+  { include-group = "lint" },
+  { include-group = "test" },
+  "icecream~=2.3.0",
+  "ipython~=9.19.1",
+]
 
 [build-system]
 requires = ["hatchling", "uv-dynamic-versioning"]
@@ -78,7 +83,7 @@ include = ["/src", "/tests", "/README.md", "/LICENSE", "/NOTICE"]
 
 [tool.uv]
 exclude-newer = "1 week"
-exclude-newer-package = { ruff = "1 day", certifi = "1 day" }
+exclude-newer-package = { ruff = "1 day", pyrefly = "1 day" }
 
 [tool.ruff]
 line-length = 100
@@ -121,15 +126,19 @@ convention = "google"
 project-includes = ["src", "tests"]
 python-version = "3.14"
 search-path = ["."]
-preset = "all"
+preset = "strict"
 strict-callable-subtyping = true
 strict-partial-subtyping = true
 check-unannotated-defs = true
 
+[tool.pyrefly.errors]
+explicit-any = true
+implicit-bool = true
+protected-access = true
+unknown-from-error = true
+
 [tool.pytest.ini_options]
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "session"
-asyncio_default_test_loop_scope = "session"
+anyio_mode = "auto"
 testpaths = ["tests"]
 addopts = ["--strict-markers", "--strict-config", "-ra"]
 xfail_strict = true

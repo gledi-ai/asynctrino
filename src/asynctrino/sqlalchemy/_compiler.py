@@ -167,11 +167,14 @@ class TrinoSQLCompiler(compiler.SQLCompiler):
     @override
     def limit_clause(self, select: GenerativeSelect, **kw: object) -> str:
         """Trino accepts ``OFFSET`` only before ``LIMIT``."""
+        # SQLAlchemy's own compilers read these too; there is no public accessor.
+        offset = select._offset_clause  # noqa: SLF001  # pyrefly: ignore[protected-access]
+        limit = select._limit_clause  # noqa: SLF001  # pyrefly: ignore[protected-access]
         text = ""
-        if select._offset_clause is not None:  # noqa: SLF001  # as SQLAlchemy's own compilers
-            text += "\nOFFSET " + self.process(select._offset_clause, **kw)  # noqa: SLF001
-        if select._limit_clause is not None:  # noqa: SLF001
-            text += "\nLIMIT " + self.process(select._limit_clause, **kw)  # noqa: SLF001
+        if offset is not None:
+            text += "\nOFFSET " + self.process(offset, **kw)
+        if limit is not None:
+            text += "\nLIMIT " + self.process(limit, **kw)
         return text
 
     @override
@@ -209,7 +212,7 @@ class TrinoSQLCompiler(compiler.SQLCompiler):
         self,
         func: Function[Any],  # pyrefly: ignore[explicit-any]  # SQLAlchemy's signature
         add_to_result_map: _ResultMapAppender | None = None,
-        **kwargs: Any,  # pyrefly: ignore[explicit-any]  # SQLAlchemy's signature
+        **kwargs: Any,
     ) -> str:
         sql = super().visit_function(func, add_to_result_map, **kwargs)
         if isinstance(func, IgnoreNullsFunction) and func.ignore_nulls:

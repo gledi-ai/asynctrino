@@ -164,7 +164,7 @@ fmt fmt/check: ## Check formatting (ruff format --check)
 fmt/fix: ## Format code (ruff format), WARNING: modifies source files
 	$(UV) run --locked ruff format src/ tests/ noxfile.py
 
-typecheck: ## Type check the package and tests (pyrefly, maximum strictness)
+typecheck: ## Type check the package and tests (pyrefly, strict preset)
 	$(UV) run --locked pyrefly check
 
 check: lint/check fmt/check typecheck cov ## Run lint, format check, typecheck and tests with coverage

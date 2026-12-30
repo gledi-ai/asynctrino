@@ -105,26 +105,27 @@ async def drop(engine: AsyncEngine, table: Table) -> None:
 
 
 async def test_select_query(tpch_conn: AsyncConnection) -> None:
-    rows = (await tpch_conn.execute(select(nation))).all()
+    rows = (await tpch_conn.execute(select(nation))).mappings().all()
 
     assert len(rows) == 25
     for row in rows:
-        assert isinstance(row.nationkey, int)
-        assert isinstance(row.name, str)
-        assert isinstance(row.regionkey, int)
-        assert isinstance(row.comment, str)
+        assert isinstance(row["nationkey"], int)
+        assert isinstance(row["name"], str)
+        assert isinstance(row["regionkey"], int)
+        assert isinstance(row["comment"], str)
 
 
 async def test_select_specific_columns(trino_address: tuple[str, int]) -> None:
     engine = engine_at(trino_address, "system", "runtime")
     try:
         async with engine.connect() as conn:
-            rows = (await conn.execute(select(nodes.c.node_id, nodes.c.state))).all()
+            result = await conn.execute(select(nodes.c.node_id, nodes.c.state))
+            rows = result.mappings().all()
     finally:
         await engine.dispose()
 
     assert len(rows) > 0
-    assert all(isinstance(row.node_id, str) and row.state == "active" for row in rows)
+    assert all(isinstance(row["node_id"], str) and row["state"] == "active" for row in rows)
 
 
 async def test_limit_and_offset(tpch_conn: AsyncConnection) -> None:
@@ -136,9 +137,9 @@ async def test_limit_and_offset(tpch_conn: AsyncConnection) -> None:
 
 
 async def test_operators(tpch_conn: AsyncConnection) -> None:
-    rows = (await tpch_conn.execute(select(nation).where(nation.c.nationkey == 2))).all()
+    result = await tpch_conn.execute(select(nation).where(nation.c.nationkey == 2))
 
-    assert [row.name for row in rows] == ["BRAZIL"]
+    assert [row["name"] for row in result.mappings()] == ["BRAZIL"]
 
 
 async def test_conjunctions(tpch_conn: AsyncConnection) -> None:

@@ -25,6 +25,11 @@ def pytest_configure(config: pytest.Config) -> None:
     os.environ[RUNNING_PORT] = str(port)
 
 
+@pytest.fixture(scope="session")
+def anyio_backend() -> str:
+    return "asyncio"
+
+
 def _selects_integration_tests(arg: str) -> bool:
     path = Path(arg.split("::", maxsplit=1)[0]).resolve()
     return path.is_relative_to(INTEGRATION_TESTS) or INTEGRATION_TESTS.is_relative_to(path)
