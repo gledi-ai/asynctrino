@@ -5,7 +5,7 @@ description = "Fully typed asyncio client for the Trino distributed SQL engine, 
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-requires-python = ">=3.14,<3.16"
+requires-python = ">=3.14"
 authors = [
   { name = "Gledi Caushaj", email = "201947707+gledi-ai@users.noreply.github.com" },
 ]
@@ -27,7 +27,7 @@ classifiers = [
 dependencies = [
   "httpx2>=2.12,<3",
   "lz4>=4.0,<5",
-  "python-dateutil>=2.8.2,<3",
+  "python-dateutil>=2.8.2,<5",
   "tzlocal>=5.0,<6",
 ]
 
